@@ -8,7 +8,7 @@ export function escapeHtml(str) {
     .replaceAll('"', '&quot;');
 }
 
-// The banner's whole "CMS" is one plain-text file (content/mitteilung.txt):
+// The banner's whole "CMS" is one plain-text file (content/banner.txt):
 // empty (or whitespace-only) = banner off, anything else = banner on with
 // that text. No JSON, no enabled flag to flip — editing the file's content
 // IS the on/off switch, so a non-technical editor can't get the syntax
@@ -163,12 +163,12 @@ export function renderBannerHTML(text) {
 
 // Dismissing the banner only hides it for the current page view — nothing
 // is persisted (no sessionStorage/localStorage/cookie). A reload or a fresh
-// visit always shows it again as long as content/mitteilung.txt has content;
+// visit always shows it again as long as content/banner.txt has content;
 // there is deliberately no "don't show this again" memory.
 export async function loadBanner(slotEl) {
   try {
-    const res = await fetch('content/mitteilung.txt', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`mitteilung.txt ${res.status}`);
+    const res = await fetch('content/banner.txt', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`banner.txt ${res.status}`);
     const text = await res.text();
     const html = renderBannerHTML(text);
     if (html) {

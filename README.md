@@ -15,9 +15,7 @@ Then open http://localhost:4173/.
 ## Editing the announcement banner
 
 The whole "CMS" for the mint banner at the top of the site is one plain-text
-file: `content/mitteilung.txt` (formerly `banner.txt`: ad and cookie-notice
-blockers drop files by such names, so the page now uses neutral names for the
-message, the external-services bar and their scripts and CSS classes).
+file: `content/banner.txt`.
 
 - **Empty file → banner is off.** Nothing else to flip — there's no separate
   on/off setting to get wrong.
@@ -47,7 +45,7 @@ message, the external-services bar and their scripts and CSS classes).
 
 To change it (no coding needed):
 
-1. Go to the file on GitHub: `content/mitteilung.txt` in this repo.
+1. Go to the file on GitHub: `content/banner.txt` in this repo.
 2. Click the pencil (✎) icon to edit.
 3. Type the new message, or delete everything to turn the banner off.
 4. Scroll down and click **"Commit changes"** (committing straight to `main`
@@ -75,8 +73,8 @@ and reload. Vimeo only loads after clicking play.
 file blocked by a content blocker disables only that feature, not the page.
 Every init step runs on its own (one failing step
 can't take the others down), and storage access never throws. The announcement
-banner (`content/mitteilung.txt`) is in the page flow under the header, not an
-overlay, so it can't cover the video's play button on phones.
+banner (`content/banner.txt`) floats over header and video (Figma overlay); on
+small phones it covers the whole video until it is dismissed with its x.
 
 Diagnosis on a phone: open any page with `?debug` (e.g. `index.html?debug`);
 a box lists whether main.js started, failed features, which of the site's
