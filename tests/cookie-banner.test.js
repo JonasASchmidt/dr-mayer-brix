@@ -88,12 +88,18 @@ test('every page loads the widget loader, main.js as a module and the debug help
   }
 });
 
-test('the announcement banner is in the page flow, outside the sticky header', () => {
+test('the announcement card is the Figma overlay: inside the sticky header, absolutely positioned', () => {
   for (const page of PAGES) {
     const html = read(page);
-    assert.ok(html.indexOf('</header>') < html.indexOf('id="site-mitteilung"'), `${page}: banner is inside the header`);
+    const slot = html.indexOf('id="site-mitteilung"');
+    assert.ok(slot > html.indexOf('<header') && slot < html.indexOf('</header>'), `${page}: card must be inside the header`);
   }
-  assert.doesNotMatch(read('assets/css/styles.css'), /\.mitteilung \{[^}]*position:\s*absolute/);
+  assert.match(read('assets/css/styles.css'), /\.mitteilung \{[^}]*position:\s*absolute/);
+});
+
+test('the Amazon link is a mint button that keeps its white label on hover', () => {
+  assert.match(read('index.html'), /<a class="button button--primary" href="https:\/\/www\.amazon\.de[^"]*"[^>]*>Bei Amazon bestellen<\/a>/);
+  assert.match(read('assets/css/styles.css'), /a\.button--primary:hover[^{]*\{\s*color:\s*#fff/);
 });
 
 test('images are not lazy-loaded (team photo must show without a tap)', () => {

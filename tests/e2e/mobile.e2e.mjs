@@ -54,7 +54,7 @@ const hit = (page, selector, index = 0) => page.evaluate(({ selector, index }) =
   const r = el.getBoundingClientRect();
   const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
   if (top && (top === el || el.contains(top))) return 'ok';
-  return 'covered by ' + (top ? top.tagName + '.' + top.className : 'nothing (off-screen)');
+  return 'covered by ' + (top ? top.tagName + '.' + top.className + (top.closest('.mitteilung') ? ' (in .mitteilung)' : '') : 'nothing (off-screen)');
 }, { selector, index });
 
 for (const scenario of SCENARIOS) {
@@ -106,7 +106,20 @@ for (const scenario of SCENARIOS) {
     // 1) video: poster visible straight away, tap starts it
     const posterOk = await page.evaluate(() => { const i = document.querySelector('.hero__media img'); return i.complete && i.naturalWidth > 0; });
     check(posterOk, 'video poster is visible without any tap');
-    let r = await hit(page, '.hero__media button'); check(r === 'ok', 'video play target is reachable', r);
+    // The announcement card floats over header and video (Figma overlay). On phones it can
+    // cover the whole poster: then the visitor must be able to reach the x, tap it, and
+    // the video must be reachable afterwards.
+    let r = await hit(page, '.hero__media button');
+    if (r !== 'ok' && !blocked) {
+      check(r.includes('(in .mitteilung)'), 'video is covered only by the announcement card (overlay)', r);
+      const x = await hit(page, '.mitteilung__dismiss'); check(x === 'ok', 'announcement x is reachable while it covers the video', x);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      try { await tap('.mitteilung__dismiss'); } catch (e) { check(false, 'tap on the announcement x', e.message.split('\n')[0]); }
+      await page.waitForTimeout(200);
+      check(await page.locator('.mitteilung').isHidden(), 'tap on the x hides the announcement');
+      r = await hit(page, '.hero__media button');
+    }
+    check(r === 'ok', 'video play target is reachable', r);
     await page.evaluate(() => window.scrollTo(0, 0));
     try { await tap('.hero__media button'); await page.waitForTimeout(300);
       const src = await page.locator('iframe.hero__video-frame').getAttribute('src');
@@ -114,6 +127,7 @@ for (const scenario of SCENARIOS) {
     } catch (e) { check(false, 'tap starts the Vimeo player', e.message.split('\n')[0]); }
 
     // 2) Online-Rezeption links (hero, banner, contact)
+    await page.evaluate(() => { const m = document.getElementById('site-mitteilung'); if (m && m.hidden) m.hidden = false; });  // show the card again: its link is one of the Rezeption links
     const links = await page.locator('.js-open-321med').count();
     check(links >= (blocked ? 2 : 3), 'Online-Rezeption links present (hero, contact, and the message)', `found ${links}`);
     for (let i = 0; i < links; i += 1) {
