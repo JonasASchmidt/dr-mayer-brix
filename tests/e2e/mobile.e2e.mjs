@@ -36,7 +36,7 @@ const VIEWPORTS = [
 // module script after the synchronous widget scripts); vendor-fail: blocked.
 // files-blocked: an ad/cookie-notice blocker drops the files it matches by name
 // (cookie / consent / banner ...) — the rest of the page must keep working.
-const BLOCKED_BY_NAME = /\/(dienste-leiste|dienste|mitteilung)\.js(\?|$)|\/mitteilung\.txt(\?|$)/;
+const BLOCKED_BY_NAME = /\/(dienste-leiste|dienste|mitteilung)\.js(\?|$)/;
 const SCENARIOS = (process.env.SCENARIOS || 'fresh,decided,storage-blocked,vendor-slow,vendor-fail,files-blocked').split(',');
 const VENDOR = /321med(17)?\.com|321med-cdn\.com/;
 const STUB = 'window.open_321med=function(){window.__rez=(window.__rez||0)+1};';

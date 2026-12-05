@@ -124,7 +124,7 @@ test('links inside **bold** stay bold and well-formed', () => {
   assertWellFormedLinks(html);
 });
 
-test('the live mitteilung.txt message renders both contact links cleanly', () => {
+test('the live banner.txt message renders both contact links cleanly', () => {
   const html = renderBannerHTML(
     'Liebe Patientinnen und Patienten, aktuell erreichen Sie uns telefonisch 09131/208899 oder per Mail unter mbpraxis@duck.com, wir klären gerade eine technische Störung der Online-Rezeption.'
   );

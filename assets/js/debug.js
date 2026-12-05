@@ -47,7 +47,7 @@
     var pending = probes.map(function (f) {
       return fetch(root + f, { cache: 'no-store' }).then(function (r) { if (!r.ok) blocked.push(f + ' (' + r.status + ')'); }, function () { blocked.push(f); });
     });
-    pending.push(fetch(root.replace('assets/js/', 'content/mitteilung.txt'), { cache: 'no-store' }).then(function (r) { if (!r.ok) blocked.push('mitteilung.txt (' + r.status + ')'); }, function () { blocked.push('mitteilung.txt'); }));
+    pending.push(fetch(root.replace('assets/js/', 'content/banner.txt'), { cache: 'no-store' }).then(function (r) { if (!r.ok) blocked.push('banner.txt (' + r.status + ')'); }, function () { blocked.push('banner.txt'); }));
     return Promise.all(pending);
   }
   window.addEventListener('load', function () { render(); probe().then(render); setTimeout(render, 3000); });
