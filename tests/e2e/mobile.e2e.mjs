@@ -103,6 +103,81 @@ for (const scenario of SCENARIOS) {
       check(h <= height * 0.28 || (width >= 768 && h <= 120), 'cookie bar stays compact', `${Math.round(h)}px of ${height}px`);
     }
 
+    // 0) announcement card: hidden while the mobile menu is open; folds after a buffer of a third
+    //    of the viewport or on a nav click; a click on the whole folded card opens it, only the x
+    //    dismisses; opens by itself again at the very top
+    if (!blocked) {
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0); });
+      const buffer = Math.round(height / 3);
+      const card = page.locator('.mitteilung');
+      const iconOf = () => page.locator('.mitteilung__dismiss img').getAttribute('src');
+      const isFolded = () => card.evaluate((el) => el.classList.contains('is-collapsed'));
+      const scrollTo = async (y) => { await page.evaluate((yy) => window.scrollTo(0, yy), y); await page.waitForTimeout(200); };
+      check(await card.isVisible() && !(await isFolded()), 'card starts open at the top');
+      check((await iconOf()).endsWith('close-white.svg'), 'open card shows the x');
+      if (width < 1024) {
+        try {
+          await tap('#nav-toggle'); await page.waitForTimeout(150);
+          check(!(await card.isVisible()), 'card is hidden while the mobile menu is open');
+          await tap('#nav-toggle'); await page.waitForTimeout(150);
+          check(await card.isVisible(), 'card is back after the menu closes');
+        } catch (e) { check(false, 'menu hides the card', e.message.split('\n')[0]); }
+      }
+      // buffer zone: ~1/3 of the viewport height before it folds
+      await scrollTo(buffer - 30);
+      check(!(await isFolded()), `inside the buffer zone (${buffer - 30}px of ${buffer}px) the card stays open`);
+      await scrollTo(buffer + 40);
+      const folded = await page.evaluate(() => {
+        const c = document.querySelector('.mitteilung'); const ps = [...c.querySelectorAll('.mitteilung__text p')];
+        const first = ps[0];
+        return { collapsed: c.classList.contains('is-collapsed'), h: Math.round(c.getBoundingClientRect().height),
+                 visibleParas: ps.filter((p) => getComputedStyle(p).display !== 'none').length,
+                 ellipsis: getComputedStyle(first).textOverflow === 'ellipsis' && first.scrollWidth > first.clientWidth,
+                 label: document.querySelector('.mitteilung__dismiss').getAttribute('aria-label') };
+      });
+      check(folded.collapsed && folded.h <= 64, `past the buffer (${buffer + 40}px) the card folds to one line`, JSON.stringify(folded));
+      check(folded.visibleParas === 1, 'folded card shows only the first paragraph', String(folded.visibleParas));
+      check(width >= 768 || folded.ellipsis, 'folded text is cut with an ellipsis', JSON.stringify(folded));
+      check((await iconOf()).endsWith('chevron-down-white.svg') && folded.label === 'Hinweis aufklappen', 'folded card shows the open-chevron');
+      const chev = await hit(page, '.mitteilung__dismiss'); check(chev === 'ok', 'chevron is reachable', chev);
+      // a click on the text (not the icon) of the folded card opens it
+      await scrollTo(buffer + 40);
+      try { await tap('.mitteilung__text p'); } catch (e) { check(false, 'tap on the folded card text', e.message.split('\n')[0]); }
+      await page.waitForTimeout(150);
+      check(!(await isFolded()) && (await iconOf()).endsWith('close-white.svg'), 'a tap on the folded card (text) opens it and shows the x');
+      // only the x closes: a tap on the text of the open card leaves it as it is
+      try { await tap('.mitteilung__text p'); } catch { /* may sit under something: checked below */ }
+      await page.waitForTimeout(150);
+      check(await card.isVisible() && !(await isFolded()), 'a tap on the open card text does not close it');
+      // after opening it folds again only after another buffer of scrolling
+      const openedAt = await page.evaluate(() => Math.round(window.scrollY));
+      await scrollTo(openedAt + 40);
+      check(!(await isFolded()), 'a little scrolling after opening does not fold it again');
+      await scrollTo(openedAt + buffer + 40);
+      check(await isFolded(), 'scrolling another buffer further down folds it again');
+      // back at the very top it opens by itself
+      await scrollTo(25);
+      check(await isFolded(), 'a few px below the top it stays folded');
+      await scrollTo(0);
+      check(!(await isFolded()) && (await iconOf()).endsWith('close-white.svg'), 'back at the very top the card opens by itself');
+      if (width < 1024) {
+        // nav click folds it right away
+        await tap('#nav-toggle'); await page.waitForTimeout(150);
+        await page.locator('#site-nav a').nth(2).tap({ timeout: 4000 }); await page.waitForTimeout(400);
+        check(await isFolded(), 'clicking a nav item folds the card');
+        await scrollTo(0);
+        check(!(await isFolded()), 'and it opens again at the very top');
+      }
+      // the x dismisses; once dismissed it stays away, also back at the top
+      await scrollTo(0);
+      await tap('.mitteilung__dismiss'); await page.waitForTimeout(150);
+      check(!(await card.isVisible()), 'the x dismisses the card');
+      await scrollTo(buffer + 40); await scrollTo(0);
+      check(!(await card.isVisible()), 'a dismissed card does not come back when scrolling to the top');
+      // restore it (open, at the top) for the checks below
+      await page.evaluate(() => { document.getElementById('site-mitteilung').hidden = false; });
+    }
+
     // 1) video: poster visible straight away, tap starts it
     const posterOk = await page.evaluate(() => { const i = document.querySelector('.hero__media img'); return i.complete && i.naturalWidth > 0; });
     check(posterOk, 'video poster is visible without any tap');
@@ -130,18 +205,27 @@ for (const scenario of SCENARIOS) {
     await page.evaluate(() => { const m = document.getElementById('site-mitteilung'); if (m && m.hidden) m.hidden = false; });  // show the card again: its link is one of the Rezeption links
     const links = await page.locator('.js-open-321med').count();
     check(links >= (blocked ? 2 : 3), 'Online-Rezeption links present (hero, contact, and the message)', `found ${links}`);
+    // the first link lives in the announcement card: it only shows (and can be tapped) while the card is open
+    const openCard = async () => {
+      await page.evaluate(() => { window.scrollTo(0, 0); });
+      await page.waitForTimeout(100);
+      if (await page.locator('.mitteilung.is-collapsed').count()) { await tap('.mitteilung__dismiss'); await page.waitForTimeout(100); }
+    };
     for (let i = 0; i < links; i += 1) {
+      if (i === 0 && !blocked) await openCard();
       r = await hit(page, '.js-open-321med', i); check(r === 'ok', `Rezeption link #${i + 1} is reachable`, r);
     }
     if (scenario === 'vendor-fail') {
       // never a dead end: without the widget the link takes the visitor to the contact section
       await page.evaluate(() => { window.scrollTo(0, 0); document.documentElement.style.scrollBehavior = 'auto'; });
+      await openCard();   // the first link is in the announcement card, which folds when the page was scrolled
       try { await tap('.js-open-321med'); } catch { /* intercepted: counted below */ }
       await page.waitForTimeout(5200);
       const y = await page.evaluate(() => { const k = document.getElementById('kontakt').getBoundingClientRect(); return k.top < innerHeight && k.bottom > 0; });
       check(y, 'without the widget the link falls back to the contact section');
     } else {
       for (let i = 0; i < links; i += 1) {
+        if (i === 0 && !blocked) await openCard();
         await hit(page, '.js-open-321med', i);
         const before = await page.evaluate(() => window.__rez || 0);
         try {

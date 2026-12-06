@@ -181,3 +181,97 @@ export async function loadBanner(slotEl) {
     slotEl.hidden = true;
   }
 }
+
+// --- collapsing -----------------------------------------------------------
+// The card floats over header and video. Once the visitor has scrolled down
+// a buffer of about a third of the viewport, or jumps to a section via the
+// nav, it folds into ONE line (first words, ellipsis) so it stops covering
+// the page; its icon turns from the x into an open-chevron. A click anywhere
+// on the folded card opens it (x again); only the x dismisses it, for this
+// page view. Back at the very top it opens by itself (unless dismissed).
+// After opening it folds again once scrolled another buffer further down.
+
+export const BUFFER_FRACTION = 1 / 3;   // of the viewport height
+const TOP_TOLERANCE_PX = 4;             // "all the way up" (iOS rubber-banding etc.)
+
+// Pure state machine (no DOM), so it can be unit-tested. scroll() returns
+// 'fold' / 'open' when the card has to change, otherwise null.
+export function createCollapseState({ topTolerance = TOP_TOLERANCE_PX } = {}) {
+  let collapsed = false;
+  let lastY = 0;
+  let anchorY = 0;   // where the card was last opened; the buffer is measured from here
+  return {
+    get collapsed() { return collapsed; },
+    scroll(y, buffer) {
+      const goingDown = y > lastY;
+      lastY = y;
+      if (y <= topTolerance) {
+        anchorY = 0;
+        if (collapsed) { collapsed = false; return 'open'; }
+        return null;
+      }
+      if (!collapsed && goingDown && y > anchorY + buffer) {
+        collapsed = true;
+        return 'fold';
+      }
+      return null;
+    },
+    // nav item clicked: fold right away
+    fold() {
+      const changed = !collapsed;
+      collapsed = true;
+      return changed;
+    },
+    // visitor opened the card at scroll position y
+    open(y) {
+      collapsed = false;
+      lastY = y;
+      anchorY = y;
+    },
+  };
+}
+
+const ICON_CLOSE = 'assets/img/icons/close-white.svg';
+const ICON_OPEN = 'assets/img/icons/chevron-down-white.svg';
+
+export function initBannerBehavior(slot, { win = window, doc = document } = {}) {
+  const button = slot.querySelector('.mitteilung__dismiss');
+  if (!button) return;
+  const icon = button.querySelector('img');
+  const state = createCollapseState();
+  const buffer = () => win.innerHeight * BUFFER_FRACTION;
+
+  function render() {
+    const collapsed = state.collapsed;
+    slot.classList.toggle('is-collapsed', collapsed);
+    button.setAttribute('aria-label', collapsed ? 'Hinweis aufklappen' : 'Hinweis schließen');
+    if (collapsed) button.setAttribute('aria-expanded', 'false');
+    else button.removeAttribute('aria-expanded');
+    if (icon) icon.src = collapsed ? ICON_OPEN : ICON_CLOSE;
+  }
+
+  slot.addEventListener('click', (event) => {
+    const target = event.target;
+    if (state.collapsed) {
+      // folded: a click anywhere on the card opens it (a link in the visible line still works as a link)
+      if (target.closest && target.closest('a')) return;
+      state.open(win.scrollY);
+      render();
+    } else if (target.closest && target.closest('.mitteilung__dismiss')) {
+      // Hides the message for this page view only — nothing is persisted,
+      // so a reload always shows it again (per direct request).
+      slot.hidden = true;
+    }
+  });
+
+  win.addEventListener('scroll', () => {
+    if (state.scroll(win.scrollY, buffer())) render();
+  }, { passive: true });
+
+  const nav = doc.getElementById('site-nav');
+  if (nav) {
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest && event.target.closest('a') && state.fold()) render();
+    });
+  }
+}

@@ -73,8 +73,13 @@ and reload. Vimeo only loads after clicking play.
 file blocked by a content blocker disables only that feature, not the page.
 Every init step runs on its own (one failing step
 can't take the others down), and storage access never throws. The announcement
-banner (`content/banner.txt`) floats over header and video (Figma overlay); on
-small phones it covers the whole video until it is dismissed with its x.
+banner (`content/banner.txt`) floats over header and video (Figma overlay). After
+the visitor has scrolled down about a third of the viewport height, or clicks
+a nav item, it folds into one line (first words, ellipsis) with an
+open-chevron instead of the x. A click anywhere on the folded card opens it
+(x back); only the x dismisses it for this page view. Back at the very top it
+opens by itself again (unless dismissed). While the mobile menu is open it is
+hidden.
 
 Diagnosis on a phone: open any page with `?debug` (e.g. `index.html?debug`);
 a box lists whether main.js started, failed features, which of the site's

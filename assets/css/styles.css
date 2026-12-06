@@ -509,8 +509,20 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
    Default weight is Medium — <strong> (from **bold** in banner.txt, see
    renderBannerHTML) is the only way any of it becomes Bold; there's no
    more automatic "first paragraph is bold" behavior. */
-.mitteilung__text { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 1rem; font-weight: 500; }
+.mitteilung__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 1rem; font-weight: 500; }
 .mitteilung__text strong { font-weight: 700; }
+/* Folded into one line: the first words of the first paragraph, ellipsis,
+   the open-chevron in place of the x (see initBannerBehavior). */
+/* Folded, the card sits fully BELOW the header (the open card tucks 20px
+   under it): its chevron must not be half behind the header bar. */
+.mitteilung.is-collapsed { top: calc(100% + 0.5rem); cursor: pointer; }
+.mitteilung.is-collapsed .mitteilung__inner { align-items: center; padding: 0.5rem 0.75rem 0.5rem 1rem; }
+.mitteilung.is-collapsed .mitteilung__text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mitteilung.is-collapsed .mitteilung__text p:not(:first-child) { display: none; }
+/* While the mobile menu is open the card would sit on top of it. */
+@media (max-width: 63.99rem) {
+  .site-header.is-nav-open .mitteilung { display: none; }
+}
 /* Every link in the banner — [Text](Ziel) links as well as auto-detected
    email addresses and phone numbers (see renderLine in banner.js) — is
    white like the surrounding text and turns ink on hover/focus (direct
