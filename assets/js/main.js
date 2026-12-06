@@ -49,16 +49,11 @@ export function boot(doc = document) {
   feature('online-rezeption', './online-rezeption.js', ({ initOnlineRezeptionButtons }) => initOnlineRezeptionButtons(doc));
   feature('externe dienste', './dienste-leiste.js', ({ initCookieBanner }) => initCookieBanner(doc));
 
-  feature('mitteilung', './mitteilung.js', async ({ loadBanner }) => {
+  feature('mitteilung', './mitteilung.js', async ({ loadBanner, initBannerBehavior }) => {
     const slot = doc.getElementById('site-mitteilung');
     if (!slot) return;
     await loadBanner(slot);
-    const dismissBtn = slot.querySelector('.mitteilung__dismiss');
-    if (dismissBtn) {
-      // Hides the message for this page view only — nothing is persisted,
-      // so a reload always shows it again (per direct request).
-      dismissBtn.addEventListener('click', () => { slot.hidden = true; });
-    }
+    initBannerBehavior(slot);
     // The message can contain an email address (obfuscated into .js-email
     // markup by renderBannerHTML); it arrives after the page's own pass.
     // (A [label](online-rezeption) link needs nothing: the Rezeption click

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderBannerHTML, escapeHtml } from '../assets/js/mitteilung.js';
+import { renderBannerHTML, escapeHtml, createCollapseState } from '../assets/js/mitteilung.js';
 
 // Every <a>/<button> the renderer emits must be closed, and never nested
 // inside another one — the old renderer turned [x@y.de](mailto:x@y.de)
@@ -131,4 +131,41 @@ test('the live banner.txt message renders both contact links cleanly', () => {
   assert.match(html, /href="tel:\+499131208899"/);
   assert.match(html, /class="js-email" data-user="mbpraxis" data-domain="duck\.com"/);
   assertWellFormedLinks(html);
+});
+
+test('the card folds once the visitor scrolls down past the threshold, not before and not upwards', () => {
+  const st = createCollapseState();
+  assert.equal(st.scroll(10), false);    // barely scrolled
+  assert.equal(st.scroll(40), false);    // at the threshold, not past it
+  assert.equal(st.scroll(41), true);     // past it, going down: fold
+  assert.equal(st.collapsed, true);
+  assert.equal(st.scroll(300), false);   // already folded
+});
+
+test('scrolling up never folds', () => {
+  const st = createCollapseState();
+  st.scroll(500);                        // folds on the way down
+  st.open(500);                          // visitor opens it
+  assert.equal(st.scroll(300), false);   // scrolling up
+  assert.equal(st.collapsed, false);
+});
+
+test('a nav click folds right away, once', () => {
+  const st = createCollapseState();
+  assert.equal(st.fold(), true);
+  assert.equal(st.collapsed, true);
+  assert.equal(st.fold(), false);
+});
+
+test('after opening, it only folds again after scrolling a bit further down', () => {
+  const st = createCollapseState();
+  st.scroll(200);                        // folded
+  st.open(200);                          // opened at y=200
+  assert.equal(st.scroll(215), false);   // a few px: stays open
+  assert.equal(st.scroll(279), false);   // 79px below the opening point
+  assert.equal(st.scroll(281), true);    // past 80px: fold again
+});
+
+test('the card markup keeps its dismiss button (the x), which the collapse logic swaps for a chevron', () => {
+  assert.match(renderBannerHTML('Hallo'), /<button type="button" class="mitteilung__dismiss" aria-label="Hinweis schließen"><img src="assets\/img\/icons\/close-white\.svg"/);
 });

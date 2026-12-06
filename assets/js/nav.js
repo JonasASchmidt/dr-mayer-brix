@@ -9,6 +9,9 @@ export function initNav(toggleEl, panelEl) {
   function setOpen(next) {
     isOpen = next;
     panelEl.classList.toggle('is-open', isOpen);
+    // lets the CSS hide the announcement card while the mobile menu is open
+    const header = panelEl.closest('.site-header');
+    if (header) header.classList.toggle('is-nav-open', isOpen);
     toggleEl.setAttribute('aria-expanded', String(isOpen));
     toggleEl.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
   }
