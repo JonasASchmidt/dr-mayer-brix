@@ -84,3 +84,17 @@ export function initScrollSpy(navEl, sectionEls, headerEl) {
   window.addEventListener('resize', update);
   update();
 }
+
+// A click on the logo on the home page goes all the way to the top (y = 0),
+// not to the #willkommen section, which sits below the header (the hero
+// starts ~95px down, and the announcement card only reopens at the very top).
+// On the other pages the plain link to index.html loads the home page at the top.
+export function initLogoToTop(logoEl, win = window) {
+  if (!logoEl) return;
+  logoEl.addEventListener('click', (event) => {
+    if (logoEl.getAttribute('href') !== '#top') return;
+    event.preventDefault();
+    win.scrollTo({ top: 0 });
+    if (win.history && win.location.hash) win.history.replaceState(null, '', win.location.pathname + win.location.search);
+  });
+}

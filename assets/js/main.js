@@ -26,7 +26,8 @@ export function boot(doc = document) {
   booted = true;
   status.booted = true;
 
-  feature('nav', './nav.js', ({ initNav, initScrollSpy }) => {
+  feature('nav', './nav.js', ({ initNav, initScrollSpy, initLogoToTop }) => {
+    initLogoToTop(doc.querySelector('.site-header__logo'));
     const toggle = doc.getElementById('nav-toggle');
     const nav = doc.getElementById('site-nav');
     if (toggle && nav) initNav(toggle, nav);

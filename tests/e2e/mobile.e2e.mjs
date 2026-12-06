@@ -178,6 +178,16 @@ for (const scenario of SCENARIOS) {
       await page.evaluate(() => { document.getElementById('site-mitteilung').hidden = false; });
     }
 
+    // 0a) logo: a click goes all the way to the top (y = 0), also when a hash is set
+    {
+      await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 900); });
+      await page.waitForTimeout(200);
+      try { await tap('.site-header__logo'); } catch (e) { check(false, 'tap on the logo', e.message.split('\n').filter((l) => /intercept/.test(l)).slice(-1)[0] || e.message.split('\n')[0]); }
+      await page.waitForTimeout(500);
+      const top = await page.evaluate(() => ({ y: Math.round(window.scrollY), hash: location.hash }));
+      check(top.y === 0 && top.hash === '', 'a click on the logo scrolls to the very top', JSON.stringify(top));
+    }
+
     // 0b) collapsible cards: a tap ANYWHERE on a closed card opens it (corners = card padding), an open card keeps its small target
     {
       const cards = await page.locator('[data-accordion-item]').count();
