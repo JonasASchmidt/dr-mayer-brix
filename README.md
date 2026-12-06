@@ -68,6 +68,21 @@ Netlify's own Git build of `main` keeps running in parallel (it can't be
 switched off per branch without also losing Deploy Previews). For commits by
 non-team-members it shows "blocked" — harmless, the Action deploys anyway.
 
+What "blocked" means and how to deal with it:
+
+- Netlify holds its own Git build for commits from GitHub users who aren't
+  Netlify team members and waits for an owner to approve it. That build never
+  starts; the live site is updated by the Action regardless.
+- **Never approve an old blocked deploy.** It would publish the state of that
+  older commit and could overwrite newer changes. Ignore the entry (or cancel
+  it, if Netlify offers that).
+- Netlify may send a "deploy request" mail per blocked commit. Ignore it or
+  turn it off under *Site configuration → Notifications*.
+- To remove the block completely, stop Netlify's own builds (*Site
+  configuration → Build & deploy → Build settings → Stop builds*; wording may
+  differ). The Action keeps deploying because it uses a token. Downside: Deploy
+  Previews for pull requests stop too, so this is currently not done.
+
 No `enabled` flag, no JSON syntax (quotes/commas) to break by accident.
 (A fuller CMS — Decap, with a proper editing form at `/admin` — is possible
 later if this ever needs more than one text field, but needs Netlify
