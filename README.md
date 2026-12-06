@@ -63,6 +63,8 @@ from GitHub users who aren't paid Netlify team members. One-time setup:
 2. Netlify: *Site configuration → General → Site ID* → copy it.
 3. GitHub repo: *Settings → Secrets and variables → Actions* → add
    `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
+   The Action checks that `NETLIFY_SITE_ID` really is the site `dr-mayer-brix`
+   and aborts otherwise (the token works for every site of the account).
 
 Netlify's own Git build of `main` keeps running in parallel (it can't be
 switched off per branch without also losing Deploy Previews). For commits by
