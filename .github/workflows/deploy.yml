@@ -24,6 +24,23 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # Safety net: the token can deploy to every site of the Netlify account,
+      # so a wrong NETLIFY_SITE_ID would publish this site onto another one.
+      # Abort unless the target site really is the expected one (fails closed,
+      # also if the API call itself fails).
+      - name: Verify target site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          EXPECTED_SITE_NAME: dr-mayer-brix
+        run: |
+          name=$(curl -fsS -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" | jq -r '.name')
+          echo "Target Netlify site: $name"
+          if [ "$name" != "$EXPECTED_SITE_NAME" ]; then
+            echo "::error::NETLIFY_SITE_ID points to '$name', expected '$EXPECTED_SITE_NAME'. Deploy aborted."
+            exit 1
+          fi
       - name: Deploy to production
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
