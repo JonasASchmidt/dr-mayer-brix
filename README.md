@@ -63,10 +63,10 @@ from GitHub users who aren't paid Netlify team members. One-time setup:
 2. Netlify: *Site configuration → General → Site ID* → copy it.
 3. GitHub repo: *Settings → Secrets and variables → Actions* → add
    `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
-4. Netlify: *Site configuration → Build & deploy → Continuous deployment →
-   Branches and deploy contexts* → turn production-branch builds off, so
-   Netlify doesn't also build `main` (and show "blocked" for other people's
-   commits). Deploy Previews for pull requests can stay on.
+
+Netlify's own Git build of `main` keeps running in parallel (it can't be
+switched off per branch without also losing Deploy Previews). For commits by
+non-team-members it shows "blocked" — harmless, the Action deploys anyway.
 
 No `enabled` flag, no JSON syntax (quotes/commas) to break by accident.
 (A fuller CMS — Decap, with a proper editing form at `/admin` — is possible
