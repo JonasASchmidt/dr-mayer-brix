@@ -515,7 +515,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
    the open-chevron in place of the x (see initBannerBehavior). */
 /* Folded, the card sits fully BELOW the header (the open card tucks 20px
    under it): its chevron must not be half behind the header bar. */
-.mitteilung.is-collapsed { top: calc(100% + 0.5rem); }
+.mitteilung.is-collapsed { top: calc(100% + 0.5rem); cursor: pointer; }
 .mitteilung.is-collapsed .mitteilung__inner { align-items: center; padding: 0.5rem 0.75rem 0.5rem 1rem; }
 .mitteilung.is-collapsed .mitteilung__text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mitteilung.is-collapsed .mitteilung__text p:not(:first-child) { display: none; }

@@ -133,21 +133,32 @@ test('the live banner.txt message renders both contact links cleanly', () => {
   assertWellFormedLinks(html);
 });
 
-test('the card folds once the visitor scrolls down past the threshold, not before and not upwards', () => {
+test('the card folds only after scrolling down past the buffer (a third of the viewport), not before and not upwards', () => {
+  const buffer = 250;                              // e.g. a 750px viewport
   const st = createCollapseState();
-  assert.equal(st.scroll(10), false);    // barely scrolled
-  assert.equal(st.scroll(40), false);    // at the threshold, not past it
-  assert.equal(st.scroll(41), true);     // past it, going down: fold
+  assert.equal(st.scroll(100, buffer), null);      // inside the buffer
+  assert.equal(st.scroll(250, buffer), null);      // at the buffer, not past it
+  assert.equal(st.scroll(251, buffer), 'fold');    // past it, going down
   assert.equal(st.collapsed, true);
-  assert.equal(st.scroll(300), false);   // already folded
+  assert.equal(st.scroll(700, buffer), null);      // already folded
 });
 
 test('scrolling up never folds', () => {
   const st = createCollapseState();
-  st.scroll(500);                        // folds on the way down
-  st.open(500);                          // visitor opens it
-  assert.equal(st.scroll(300), false);   // scrolling up
+  st.scroll(900, 250);                             // folds on the way down
+  st.open(900);                                    // visitor opens it
+  assert.equal(st.scroll(500, 250), null);         // scrolling up
   assert.equal(st.collapsed, false);
+});
+
+test('it opens by itself when the visitor is back at the very top, but not just near it', () => {
+  const st = createCollapseState();
+  st.scroll(600, 250);                             // folded
+  assert.equal(st.scroll(20, 250), null);          // still 20px below the top
+  assert.equal(st.collapsed, true);
+  assert.equal(st.scroll(0, 250), 'open');
+  assert.equal(st.collapsed, false);
+  assert.equal(st.scroll(0, 250), null);           // nothing more to do
 });
 
 test('a nav click folds right away, once', () => {
@@ -157,13 +168,21 @@ test('a nav click folds right away, once', () => {
   assert.equal(st.fold(), false);
 });
 
-test('after opening, it only folds again after scrolling a bit further down', () => {
+test('after opening, it folds again only after another buffer of scrolling down', () => {
   const st = createCollapseState();
-  st.scroll(200);                        // folded
-  st.open(200);                          // opened at y=200
-  assert.equal(st.scroll(215), false);   // a few px: stays open
-  assert.equal(st.scroll(279), false);   // 79px below the opening point
-  assert.equal(st.scroll(281), true);    // past 80px: fold again
+  st.scroll(600, 250);                             // folded
+  st.open(600);                                    // opened at y=600
+  assert.equal(st.scroll(640, 250), null);         // a little further: stays open
+  assert.equal(st.scroll(850, 250), null);         // exactly one buffer below the opening point
+  assert.equal(st.scroll(851, 250), 'fold');
+});
+
+test('opening at the top restarts the buffer from the top', () => {
+  const st = createCollapseState();
+  st.scroll(600, 250);
+  st.open(600);
+  st.scroll(0, 250);                               // back at the top: anchor resets
+  assert.equal(st.scroll(251, 250), 'fold');
 });
 
 test('the card markup keeps its dismiss button (the x), which the collapse logic swaps for a chevron', () => {

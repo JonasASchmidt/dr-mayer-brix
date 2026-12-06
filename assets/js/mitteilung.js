@@ -183,32 +183,38 @@ export async function loadBanner(slotEl) {
 }
 
 // --- collapsing -----------------------------------------------------------
-// The card floats over header and video. Once the visitor scrolls down, or
-// jumps to a section via the nav, it folds into ONE line (first words,
-// ellipsis) so it stops covering the page; its icon turns from the x into an
-// open-chevron. Opening it shows the full text and the x again; the x then
-// dismisses it for this page view, as before. Scrolling further down (a bit
-// beyond where it was opened) folds it again.
+// The card floats over header and video. Once the visitor has scrolled down
+// a buffer of about a third of the viewport, or jumps to a section via the
+// nav, it folds into ONE line (first words, ellipsis) so it stops covering
+// the page; its icon turns from the x into an open-chevron. A click anywhere
+// on the folded card opens it (x again); only the x dismisses it, for this
+// page view. Back at the very top it opens by itself (unless dismissed).
+// After opening it folds again once scrolled another buffer further down.
 
-const COLLAPSE_AFTER_PX = 40;   // first fold: scrolled this far down
-const REFOLD_AFTER_PX = 80;     // after opening: fold again after this much more
+export const BUFFER_FRACTION = 1 / 3;   // of the viewport height
+const TOP_TOLERANCE_PX = 4;             // "all the way up" (iOS rubber-banding etc.)
 
-// Pure state machine (no DOM), so it can be unit-tested.
-export function createCollapseState({ collapseAfter = COLLAPSE_AFTER_PX, refoldAfter = REFOLD_AFTER_PX } = {}) {
+// Pure state machine (no DOM), so it can be unit-tested. scroll() returns
+// 'fold' / 'open' when the card has to change, otherwise null.
+export function createCollapseState({ topTolerance = TOP_TOLERANCE_PX } = {}) {
   let collapsed = false;
   let lastY = 0;
-  let foldBelow = collapseAfter;   // scroll position the visitor must pass, going down, to fold
+  let anchorY = 0;   // where the card was last opened; the buffer is measured from here
   return {
     get collapsed() { return collapsed; },
-    // scroll position changed; returns true when the card should fold now
-    scroll(y) {
+    scroll(y, buffer) {
       const goingDown = y > lastY;
       lastY = y;
-      if (!collapsed && goingDown && y > foldBelow) {
-        collapsed = true;
-        return true;
+      if (y <= topTolerance) {
+        anchorY = 0;
+        if (collapsed) { collapsed = false; return 'open'; }
+        return null;
       }
-      return false;
+      if (!collapsed && goingDown && y > anchorY + buffer) {
+        collapsed = true;
+        return 'fold';
+      }
+      return null;
     },
     // nav item clicked: fold right away
     fold() {
@@ -220,7 +226,7 @@ export function createCollapseState({ collapseAfter = COLLAPSE_AFTER_PX, refoldA
     open(y) {
       collapsed = false;
       lastY = y;
-      foldBelow = y + refoldAfter;
+      anchorY = y;
     },
   };
 }
@@ -233,6 +239,7 @@ export function initBannerBehavior(slot, { win = window, doc = document } = {}) 
   if (!button) return;
   const icon = button.querySelector('img');
   const state = createCollapseState();
+  const buffer = () => win.innerHeight * BUFFER_FRACTION;
 
   function render() {
     const collapsed = state.collapsed;
@@ -243,11 +250,14 @@ export function initBannerBehavior(slot, { win = window, doc = document } = {}) 
     if (icon) icon.src = collapsed ? ICON_OPEN : ICON_CLOSE;
   }
 
-  button.addEventListener('click', () => {
+  slot.addEventListener('click', (event) => {
+    const target = event.target;
     if (state.collapsed) {
+      // folded: a click anywhere on the card opens it (a link in the visible line still works as a link)
+      if (target.closest && target.closest('a')) return;
       state.open(win.scrollY);
       render();
-    } else {
+    } else if (target.closest && target.closest('.mitteilung__dismiss')) {
       // Hides the message for this page view only — nothing is persisted,
       // so a reload always shows it again (per direct request).
       slot.hidden = true;
@@ -255,7 +265,7 @@ export function initBannerBehavior(slot, { win = window, doc = document } = {}) 
   });
 
   win.addEventListener('scroll', () => {
-    if (state.scroll(win.scrollY)) render();
+    if (state.scroll(win.scrollY, buffer())) render();
   }, { passive: true });
 
   const nav = doc.getElementById('site-nav');
