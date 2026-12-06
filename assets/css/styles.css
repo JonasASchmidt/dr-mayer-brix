@@ -62,6 +62,12 @@ input, button, textarea, select { font: inherit; }
   --space-6: 2rem;
   --space-7: 3rem;
   --space-8: 4rem;
+  /* Horizontal inner padding of every content card (Leistungen accordion,
+     Schwerpunkte, Buch), the same left and right: 24px. */
+  --card-pad-x: 1.5rem;
+  /* The collapsible cards (Leistungen accordion, Schwerpunkte) are 4px tighter
+     on each side: 20px. */
+  --collapsible-pad-x: 1.25rem;
   --container-width: 80rem;
   --content-width: 45rem;
   /* Figma's mobile frame: the header/nav bar uses 24px horizontal padding,
@@ -509,8 +515,20 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
    Default weight is Medium — <strong> (from **bold** in banner.txt, see
    renderBannerHTML) is the only way any of it becomes Bold; there's no
    more automatic "first paragraph is bold" behavior. */
-.mitteilung__text { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 1rem; font-weight: 500; }
+.mitteilung__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); font-size: 1rem; font-weight: 500; }
 .mitteilung__text strong { font-weight: 700; }
+/* Folded into one line: the first words of the first paragraph, ellipsis,
+   the open-chevron in place of the x (see initBannerBehavior). */
+/* Folded, the card sits fully BELOW the header (the open card tucks 20px
+   under it): its chevron must not be half behind the header bar. */
+.mitteilung.is-collapsed { top: calc(100% + 0.5rem); cursor: pointer; }
+.mitteilung.is-collapsed .mitteilung__inner { align-items: center; padding: 0.5rem 0.75rem 0.5rem 1rem; }
+.mitteilung.is-collapsed .mitteilung__text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mitteilung.is-collapsed .mitteilung__text p:not(:first-child) { display: none; }
+/* While the mobile menu is open the card would sit on top of it. */
+@media (max-width: 63.99rem) {
+  .site-header.is-nav-open .mitteilung { display: none; }
+}
 /* Every link in the banner — [Text](Ziel) links as well as auto-detected
    email addresses and phone numbers (see renderLine in banner.js) — is
    white like the surrounding text and turns ink on hover/focus (direct
@@ -685,11 +703,11 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   border-radius: 0.75rem;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 1.75rem 1.25rem 2rem;
+  padding: 1rem var(--collapsible-pad-x);
 }
 /* Open state gets its own padding (28px top / 32px bottom vs. the closed
    row's even 20px top/bottom) per Figma's two distinct component variants. */
-.accordion__item.is-open { padding: 1.75rem 1.75rem 2rem 2rem; }
+.accordion__item.is-open { padding: 1rem var(--collapsible-pad-x); }   /* same as closed: the content must not jump on opening */
 .accordion__trigger {
   /* flex-start, not center: direct request is that the chevron always
      sits at the top, in line with the label's first line, however many
@@ -713,6 +731,24 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
    center: (line-height − chevron height) / 2 = (30px − 24px) / 2 = 3px
    mobile, (36px − 24px) / 2 = 6px at the 24px desktop trigger size below. */
 .accordion__chevron { flex-shrink: 0; margin-top: 0.1875rem; }
+/* A tap anywhere on a CLOSED card opens it, not just on the title row or the
+   chevron: the trigger's hit area is stretched over the card's own padding
+   (a pseudo-element is part of the button, so its taps are the button's).
+   Open cards keep the small target — their body holds text and links. The
+   Schwerpunkte cards only collapse below the desktop breakpoint. */
+.accordion__trigger { position: relative; }
+.accordion__item:not(.is-open) .accordion__trigger::after {
+  content: '';
+  position: absolute;
+  inset: -1rem calc(-1 * var(--collapsible-pad-x));   /* = the closed item's padding */
+}
+@media (max-width: 63.99rem) {
+  .schwerpunkte__card:not(.is-open) .accordion__trigger::after {
+    content: '';
+    position: absolute;
+    inset: -1.75rem calc(-1 * var(--collapsible-pad-x));   /* = the card's padding */
+  }
+}
 /* On very narrow phones a long word ("Naturheilkundliche") would otherwise
    keep the label from shrinking and push the chevron out of the card:
    let the label shrink and hyphenate (German, <html lang="de">). */
@@ -743,7 +779,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   background: var(--color-paper);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   border-radius: 0.75rem;
-  padding: var(--space-6);
+  padding: 1.75rem var(--collapsible-pad-x);
   width: 100%;
 }
 /* Direct request, NOT yet reflected in Figma: Figma still shows these
@@ -863,7 +899,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
      the heading/tagline/row actually span and left-align instead of
      shrink-wrapping to their own width and centering as a block. */
   gap: var(--space-5);
-  padding: 1.75rem 2rem 2rem;
+  padding: 1.5rem var(--card-pad-x) 1.75rem;
   width: 100%;
 }
 /* Same fix as .leistungen-group above: h2 is a direct flex child here, so
