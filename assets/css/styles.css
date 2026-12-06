@@ -725,6 +725,24 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
    center: (line-height − chevron height) / 2 = (30px − 24px) / 2 = 3px
    mobile, (36px − 24px) / 2 = 6px at the 24px desktop trigger size below. */
 .accordion__chevron { flex-shrink: 0; margin-top: 0.1875rem; }
+/* A tap anywhere on a CLOSED card opens it, not just on the title row or the
+   chevron: the trigger's hit area is stretched over the card's own padding
+   (a pseudo-element is part of the button, so its taps are the button's).
+   Open cards keep the small target — their body holds text and links. The
+   Schwerpunkte cards only collapse below the desktop breakpoint. */
+.accordion__trigger { position: relative; }
+.accordion__item:not(.is-open) .accordion__trigger::after {
+  content: '';
+  position: absolute;
+  inset: -1.25rem -1.75rem -1.25rem -2rem;   /* = the closed item's padding */
+}
+@media (max-width: 63.99rem) {
+  .schwerpunkte__card:not(.is-open) .accordion__trigger::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-6));         /* = the card's padding */
+  }
+}
 /* On very narrow phones a long word ("Naturheilkundliche") would otherwise
    keep the label from shrinking and push the chevron out of the card:
    let the label shrink and hyphenate (German, <html lang="de">). */

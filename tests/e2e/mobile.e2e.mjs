@@ -178,6 +178,42 @@ for (const scenario of SCENARIOS) {
       await page.evaluate(() => { document.getElementById('site-mitteilung').hidden = false; });
     }
 
+    // 0b) collapsible cards: a tap ANYWHERE on a closed card opens it (corners = card padding), an open card keeps its small target
+    {
+      const cards = await page.locator('[data-accordion-item]').count();
+      let tested = 0;
+      for (let i = 0; i < cards; i += 1) {
+        const item = page.locator('[data-accordion-item]').nth(i);
+        const trigger = item.locator('[data-accordion-trigger]');
+        if (await trigger.isDisabled()) continue;                        // Schwerpunkte cards at desktop: not collapsible
+        await item.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+        await page.evaluate(() => window.scrollBy(0, 40));               // keep it clear of the sticky header / folded card
+        await page.waitForTimeout(80);
+        const box = await item.boundingBox();
+        const corners = [{ x: 6, y: 6 }, { x: box.width - 6, y: box.height - 6 }];
+        for (const position of corners) {
+          try {
+            await (touch ? item.tap({ position, timeout: 2500 }) : item.click({ position, timeout: 2500 }));
+            await page.waitForTimeout(320);
+            const open = await trigger.getAttribute('aria-expanded');
+            check(open === 'true', `card #${i + 1}: a tap at (${Math.round(position.x)}, ${Math.round(position.y)}) on the closed card opens it`, `aria-expanded=${open}`);
+            // an open card: a tap on its padding must not close it again
+            const box2 = await item.boundingBox();
+            await (touch ? item.tap({ position: { x: 6, y: 6 }, timeout: 2500 }) : item.click({ position: { x: 6, y: 6 }, timeout: 2500 }));
+            await page.waitForTimeout(120);
+            check(await trigger.getAttribute('aria-expanded') === 'true', `card #${i + 1}: a tap on the padding of the open card does not close it`);
+            await (touch ? trigger.tap({ timeout: 2500 }) : trigger.click({ timeout: 2500 }));   // close again via the title row
+            await page.waitForTimeout(320);   // let the 0.22s collapse finish: the cards below it move up meanwhile
+            check(await trigger.getAttribute('aria-expanded') === 'false', `card #${i + 1}: the title row closes the open card`);
+          } catch (e) { check(false, `card #${i + 1}: tap anywhere on the card`, e.message.split('\n').filter((l) => /intercept|not stable|outside/.test(l)).slice(-1)[0] || e.message.split('\n')[0]); }
+        }
+        tested += 1;
+      }
+      check(tested >= 4, 'collapsible cards were tested', `tested ${tested}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);   // the announcement card opens again at the top
+    }
+
     // 1) video: poster visible straight away, tap starts it
     const posterOk = await page.evaluate(() => { const i = document.querySelector('.hero__media img'); return i.complete && i.naturalWidth > 0; });
     check(posterOk, 'video poster is visible without any tap');
