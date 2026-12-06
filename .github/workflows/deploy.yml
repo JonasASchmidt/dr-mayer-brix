@@ -1,0 +1,32 @@
+# Production deploy that does not depend on who made the commit.
+# Netlify's own Git integration blocks builds from GitHub users who are not
+# Netlify team members (a paid seat). This workflow deploys with a token
+# instead, so edits of content/banner.txt on GitHub go live for anyone with
+# write access to the repo. Needs the repo secrets NETLIFY_AUTH_TOKEN and
+# NETLIFY_SITE_ID (see README, "Deploy").
+name: Deploy to Netlify
+
+on:
+  push:
+    branches: [main]
+
+# Never run two production deploys at once; the newest push wins.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        # publish dir and headers/redirects come from netlify.toml
+        run: npx --yes netlify-cli@17 deploy --prod --dir=. --message "GitHub ${{ github.sha }}"

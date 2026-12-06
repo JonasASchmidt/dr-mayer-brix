@@ -50,7 +50,23 @@ To change it (no coding needed):
 3. Type the new message, or delete everything to turn the banner off.
 4. Scroll down and click **"Commit changes"** (committing straight to `main`
    is fine for this file).
-5. Netlify redeploys automatically — the live site updates in under a minute.
+5. The site redeploys automatically (GitHub Action "Deploy to Netlify") — the
+   live site updates in 1–2 minutes. Progress: the **Actions** tab of the repo.
+
+### Deploy
+
+Production is deployed by `.github/workflows/deploy.yml` on every push to
+`main`, using a token — not Netlify's Git integration, which blocks commits
+from GitHub users who aren't paid Netlify team members. One-time setup:
+
+1. Netlify: *User settings → Applications → Personal access tokens* → create one.
+2. Netlify: *Site configuration → General → Site ID* → copy it.
+3. GitHub repo: *Settings → Secrets and variables → Actions* → add
+   `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
+
+Netlify's own Git build of `main` keeps running in parallel (it can't be
+switched off per branch without also losing Deploy Previews). For commits by
+non-team-members it shows "blocked" — harmless, the Action deploys anyway.
 
 No `enabled` flag, no JSON syntax (quotes/commas) to break by accident.
 (A fuller CMS — Decap, with a proper editing form at `/admin` — is possible
