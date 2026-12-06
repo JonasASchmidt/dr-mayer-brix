@@ -519,10 +519,10 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
 .mitteilung__text strong { font-weight: 700; }
 /* Folded into one line: the first words of the first paragraph, ellipsis,
    the open-chevron in place of the x (see initBannerBehavior). */
-/* Folded, the card overlays the top bar at the very top edge of the page
-   (the header is sticky, so it stays there while scrolling). z-index above
-   the header's own content, unlike the open card which tucks under it. */
-.mitteilung.is-collapsed { top: 0; z-index: 1; cursor: pointer; }
+/* Folded, the card keeps the exact top edge (y) it has when open — no `top`
+   override here — but is lifted above the header, so it overlays the lower
+   part of the top bar instead of tucking under it like the open card. */
+.mitteilung.is-collapsed { z-index: 1; cursor: pointer; }
 .mitteilung.is-collapsed .mitteilung__inner { align-items: center; padding: 0.5rem 0.75rem 0.5rem 1rem; }
 .mitteilung.is-collapsed .mitteilung__text p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mitteilung.is-collapsed .mitteilung__text p:not(:first-child) { display: none; }
