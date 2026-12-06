@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pmb.makethings.work/sitemap.xml
+Sitemap: https://dr-mayer-brix.de/sitemap.xml
