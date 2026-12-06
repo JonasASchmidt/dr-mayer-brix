@@ -200,6 +200,13 @@ for (const scenario of SCENARIOS) {
         await page.evaluate(() => window.scrollBy(0, 40));               // keep it clear of the sticky header / folded card
         await page.waitForTimeout(80);
         const box = await item.boundingBox();
+        // the title must not move when the card opens (same vertical padding open and closed)
+        const titleY = async () => Math.round((await trigger.boundingBox()).y - (await item.boundingBox()).y);
+        const closedTitleY = await titleY();
+        await (touch ? trigger.tap({ timeout: 2500 }) : trigger.click({ timeout: 2500 })); await page.waitForTimeout(320);
+        const openTitleY = await titleY();
+        check(openTitleY === closedTitleY, `card #${i + 1}: the title does not move when the card opens`, `${closedTitleY}px closed, ${openTitleY}px open`);
+        await (touch ? trigger.tap({ timeout: 2500 }) : trigger.click({ timeout: 2500 })); await page.waitForTimeout(320);
         const corners = [{ x: 6, y: 6 }, { x: box.width - 6, y: box.height - 6 }];
         for (const position of corners) {
           try {

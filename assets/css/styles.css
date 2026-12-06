@@ -63,9 +63,8 @@ input, button, textarea, select { font: inherit; }
   --space-7: 3rem;
   --space-8: 4rem;
   /* Horizontal inner padding of every content card (Leistungen accordion,
-     Schwerpunkte, Buch), the same left and right: 28px, i.e. the former 32px
-     left side reduced by 4px. */
-  --card-pad-x: 1.75rem;
+     Schwerpunkte, Buch), the same left and right: 24px. */
+  --card-pad-x: 1.5rem;
   --container-width: 80rem;
   --content-width: 45rem;
   /* Figma's mobile frame: the header/nav bar uses 24px horizontal padding,
@@ -701,11 +700,11 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   border-radius: 0.75rem;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem var(--card-pad-x);
+  padding: 1rem var(--card-pad-x);
 }
 /* Open state gets its own padding (28px top / 32px bottom vs. the closed
    row's even 20px top/bottom) per Figma's two distinct component variants. */
-.accordion__item.is-open { padding: 1.75rem var(--card-pad-x) 2rem; }
+.accordion__item.is-open { padding: 1rem var(--card-pad-x); }   /* same as closed: the content must not jump on opening */
 .accordion__trigger {
   /* flex-start, not center: direct request is that the chevron always
      sits at the top, in line with the label's first line, however many
@@ -738,13 +737,13 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
 .accordion__item:not(.is-open) .accordion__trigger::after {
   content: '';
   position: absolute;
-  inset: -1.25rem calc(-1 * var(--card-pad-x));   /* = the closed item's padding */
+  inset: -1rem calc(-1 * var(--card-pad-x));   /* = the closed item's padding */
 }
 @media (max-width: 63.99rem) {
   .schwerpunkte__card:not(.is-open) .accordion__trigger::after {
     content: '';
     position: absolute;
-    inset: calc(-1 * var(--space-6)) calc(-1 * var(--card-pad-x));   /* = the card's padding */
+    inset: -1.75rem calc(-1 * var(--card-pad-x));   /* = the card's padding */
   }
 }
 /* On very narrow phones a long word ("Naturheilkundliche") would otherwise
@@ -777,7 +776,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   background: var(--color-paper);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   border-radius: 0.75rem;
-  padding: var(--space-6) var(--card-pad-x);
+  padding: 1.75rem var(--card-pad-x);
   width: 100%;
 }
 /* Direct request, NOT yet reflected in Figma: Figma still shows these
@@ -897,7 +896,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
      the heading/tagline/row actually span and left-align instead of
      shrink-wrapping to their own width and centering as a block. */
   gap: var(--space-5);
-  padding: 1.75rem var(--card-pad-x) 2rem;
+  padding: 1.5rem var(--card-pad-x) 1.75rem;
   width: 100%;
 }
 /* Same fix as .leistungen-group above: h2 is a direct flex child here, so
