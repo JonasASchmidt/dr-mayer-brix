@@ -65,6 +65,9 @@ input, button, textarea, select { font: inherit; }
   /* Horizontal inner padding of every content card (Leistungen accordion,
      Schwerpunkte, Buch), the same left and right: 24px. */
   --card-pad-x: 1.5rem;
+  /* The collapsible cards (Leistungen accordion, Schwerpunkte) are 4px tighter
+     on each side: 20px. */
+  --collapsible-pad-x: 1.25rem;
   --container-width: 80rem;
   --content-width: 45rem;
   /* Figma's mobile frame: the header/nav bar uses 24px horizontal padding,
@@ -700,11 +703,11 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   border-radius: 0.75rem;
   display: flex;
   flex-direction: column;
-  padding: 1rem var(--card-pad-x);
+  padding: 1rem var(--collapsible-pad-x);
 }
 /* Open state gets its own padding (28px top / 32px bottom vs. the closed
    row's even 20px top/bottom) per Figma's two distinct component variants. */
-.accordion__item.is-open { padding: 1rem var(--card-pad-x); }   /* same as closed: the content must not jump on opening */
+.accordion__item.is-open { padding: 1rem var(--collapsible-pad-x); }   /* same as closed: the content must not jump on opening */
 .accordion__trigger {
   /* flex-start, not center: direct request is that the chevron always
      sits at the top, in line with the label's first line, however many
@@ -737,13 +740,13 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
 .accordion__item:not(.is-open) .accordion__trigger::after {
   content: '';
   position: absolute;
-  inset: -1rem calc(-1 * var(--card-pad-x));   /* = the closed item's padding */
+  inset: -1rem calc(-1 * var(--collapsible-pad-x));   /* = the closed item's padding */
 }
 @media (max-width: 63.99rem) {
   .schwerpunkte__card:not(.is-open) .accordion__trigger::after {
     content: '';
     position: absolute;
-    inset: -1.75rem calc(-1 * var(--card-pad-x));   /* = the card's padding */
+    inset: -1.75rem calc(-1 * var(--collapsible-pad-x));   /* = the card's padding */
   }
 }
 /* On very narrow phones a long word ("Naturheilkundliche") would otherwise
@@ -776,7 +779,7 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
   background: var(--color-paper);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   border-radius: 0.75rem;
-  padding: 1.75rem var(--card-pad-x);
+  padding: 1.75rem var(--collapsible-pad-x);
   width: 100%;
 }
 /* Direct request, NOT yet reflected in Figma: Figma still shows these
