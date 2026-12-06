@@ -123,6 +123,6 @@ blocked storage and a hanging/failing vendor script; WebKit is not covered):
 
 ## Deployment
 
-Connected to Netlify, auto-deploys `main`. There is no contact form on the
+Hosted on Netlify; `main` is deployed by the GitHub Action (see "Deploy" above). There is no contact form on the
 site — visitors reach the practice by phone, via the 321med Online-Rezeption
 floating widget, or via the `mailto:` link in the footer.
