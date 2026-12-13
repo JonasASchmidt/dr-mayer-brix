@@ -713,7 +713,10 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
 }
 /* Open state gets its own padding (28px top / 32px bottom vs. the closed
    row's even 20px top/bottom) per Figma's two distinct component variants. */
-.accordion__item.is-open { padding: var(--collapsible-pad-y) var(--collapsible-pad-x); }   /* same as closed: the content must not jump on opening */
+/* Where body copy shows, the bottom gets double the vertical padding (24px).
+   Closed cards keep the even 12px so the label stays centred. */
+.accordion__item.is-open,
+.schwerpunkte__card.is-open { padding-bottom: calc(2 * var(--collapsible-pad-y)); }
 .accordion__trigger {
   /* flex-start, not center: direct request is that the chevron always
      sits at the top, in line with the label's first line, however many
@@ -822,6 +825,8 @@ a.button--primary, a.button--primary:hover, a.button--primary:focus-visible { co
      forces panel.inert = false and disables the trigger — see
      initSchwerpunkteCards) — matches Figma's plain static card. */
   .schwerpunkte__card .accordion__chevron { display: none; }
+  /* Always showing its body here (never .is-open), so same doubled bottom. */
+  .schwerpunkte__card { padding-bottom: calc(2 * var(--collapsible-pad-y)); }
   /* 16px, verified live against Figma's real per-paragraph spacing for
      this specific heading→body transition — not the 24px the reused
      .accordion__panel.is-open rule uses for the mobile-only collapsible
