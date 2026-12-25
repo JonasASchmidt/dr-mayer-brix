@@ -48,6 +48,7 @@ export function boot(doc = document) {
   });
   feature('email links', './email-obfuscate.js', ({ initEmailLinks }) => initEmailLinks(doc));
   feature('online-rezeption', './online-rezeption.js', ({ initOnlineRezeptionButtons }) => initOnlineRezeptionButtons(doc));
+  feature('tracking', './tracking.js', ({ initTracking }) => initTracking(doc));
   feature('externe dienste', './dienste-leiste.js', ({ initCookieBanner }) => initCookieBanner(doc));
 
   feature('mitteilung', './mitteilung.js', async ({ loadBanner, initBannerBehavior }) => {

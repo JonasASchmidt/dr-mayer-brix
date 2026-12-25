@@ -46,6 +46,28 @@ export function setConsent(storage, value) {
   }
 }
 
+// Separate consent for statistics / conversion measurement (GA4, Google Ads).
+// Own key so that people who earlier allowed only Google Maps are asked again
+// instead of being treated as having agreed to measurement.
+export const STATS_KEY = 'statistik-consent';
+
+export function getStatsConsent(storage) {
+  try {
+    const value = storage.getItem(STATS_KEY);
+    return value === 'granted' || value === 'denied' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStatsConsent(storage, value) {
+  try {
+    storage.setItem(STATS_KEY, value);
+  } catch {
+    // Storage blocked: the choice only lasts for this page view.
+  }
+}
+
 // Replaces every consent placeholder ([data-embed-src]) with its real iframe.
 export function activateEmbeds(root) {
   root.querySelectorAll('[data-embed-src]').forEach((frame) => {

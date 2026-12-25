@@ -6,11 +6,16 @@
 // bar only decides about Google Maps ("Alle zulassen" vs. "Nur Notwendige").
 // The floating cookie button (bottom left) reopens the bar at any time, e.g.
 // to withdraw the Maps consent.
-import { getConsent, setConsent, activateEmbeds, safeStorage } from './dienste.js';
+import { getConsent, setConsent, getStatsConsent, setStatsConsent, activateEmbeds, safeStorage } from './dienste.js';
+import { TRACKING } from './tracking-config.js';
+import { trackingEnabled, clearGoogleCookies } from './tracking.js';
 
-export function renderCookieBannerHTML() {
+export function renderCookieBannerHTML(withStats = false) {
   return '<div class="dienste-leiste__inner">'
     + '<p class="dienste-leiste__text">Karten und der 360°-Rundgang laden von Google Maps und übertragen dabei Daten. '
+    + (withStats
+      ? 'Mit „Alle zulassen“ erlauben Sie außerdem die anonymisierte Reichweiten- und Conversion-Messung (Google Analytics, Google Ads); es werden keine Seitenadressen und keine Gesundheitsangaben übertragen. '
+      : '')
     + 'Die Online-Rezeption (321med) lädt immer. '
     + '<a href="datenschutz.html#cookies">Datenschutz</a></p>'
     + '<div class="dienste-leiste__actions">'
@@ -28,7 +33,8 @@ const COOKIE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none"
 // Shows the bar until a choice exists; "Alle zulassen" activates the Maps
 // embeds. Taking Maps back needs a reload (loaded iframes can't be unloaded).
 export function initCookieBanner(doc = document, storage = safeStorage(doc.defaultView || window)) {
-  const state = { consent: getConsent(storage) };
+  const stats = trackingEnabled(TRACKING);
+  const state = { consent: getConsent(storage), stats: stats ? getStatsConsent(storage) : 'denied' };
   let bar = null;
 
   const fab = doc.createElement('button');
@@ -41,8 +47,15 @@ export function initCookieBanner(doc = document, storage = safeStorage(doc.defau
 
   function choose(level) {
     const before = state.consent;
+    const statsBefore = state.stats;
     setConsent(storage, level);
     state.consent = level;
+    if (stats) {
+      state.stats = level === 'all' ? 'granted' : 'denied';
+      setStatsConsent(storage, state.stats);
+      if (state.stats === 'granted') doc.dispatchEvent(new doc.defaultView.CustomEvent('pmb:stats-consent'));
+      else if (statsBefore === 'granted') { clearGoogleCookies(doc); doc.defaultView.location.reload(); return; }
+    }
     if (bar) bar.remove();
     bar = null;
     fab.hidden = false;
@@ -56,7 +69,7 @@ export function initCookieBanner(doc = document, storage = safeStorage(doc.defau
     bar.className = 'dienste-leiste';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Einwilligung zu externen Diensten');
-    bar.innerHTML = renderCookieBannerHTML();
+    bar.innerHTML = renderCookieBannerHTML(stats);
     bar.querySelectorAll('[data-auswahl]').forEach((btn) => {
       btn.addEventListener('click', () => choose(btn.dataset.auswahl));
     });
@@ -65,9 +78,17 @@ export function initCookieBanner(doc = document, storage = safeStorage(doc.defau
   }
 
   // The "Google Maps laden" buttons inside the embed placeholders.
-  doc.querySelectorAll('.js-embed-laden').forEach((btn) => btn.addEventListener('click', () => choose('all')));
+  // They allow Google Maps only — never the statistics, which keep their own
+  // (still open) question in the bar.
+  function allowMapsOnly() {
+    setConsent(storage, 'all');
+    state.consent = 'all';
+    activateEmbeds(doc);
+    if (state.stats !== null && bar) { bar.remove(); bar = null; fab.hidden = false; }
+  }
+  doc.querySelectorAll('.js-embed-laden').forEach((btn) => btn.addEventListener('click', allowMapsOnly));
   fab.addEventListener('click', show);
 
-  if (state.consent === null) show();
-  else if (state.consent === 'all') activateEmbeds(doc);
+  if (state.consent === 'all') activateEmbeds(doc);
+  if (state.consent === null || state.stats === null) show();
 }
