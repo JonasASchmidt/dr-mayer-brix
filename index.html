@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>HNO-Praxis Dr. Mayer-Brix — HNO und Homöopathie in Erlangen</title>
-  <meta name="description" content="HNO-Praxis Dr. Mayer-Brix in Erlangen: HNO-Heilkunde, Phoniatrie-Pädaudiologie und klassische Homöopathie. Termine online buchbar.">
+  <title>HNO Erlangen · Praxis Dr. Mayer-Brix · Pädaudiologie &amp; AVWS</title>
+  <meta name="description" content="HNO-Praxis am Röthelheimpark in Erlangen: HNO-Heilkunde, Kinder-Hörtests, AVWS-Abklärung und klassische Homöopathie. Termin online buchen oder anrufen.">
   <link rel="canonical" href="https://dr-mayer-brix.de/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="HNO-Praxis Dr. Mayer-Brix — HNO und Homöopathie in Erlangen">
-  <meta property="og:description" content="HNO-Heilkunde, Phoniatrie-Pädaudiologie und klassische Homöopathie in Erlangen.">
+  <meta property="og:title" content="HNO Erlangen · Praxis Dr. Mayer-Brix · Pädaudiologie &amp; AVWS">
+  <meta property="og:description" content="HNO-Heilkunde, Kinder-Hörtests, AVWS-Abklärung und klassische Homöopathie in Erlangen. Termin online buchen oder anrufen.">
   <meta property="og:url" content="https://dr-mayer-brix.de/">
   <meta property="og:image" content="https://dr-mayer-brix.de/assets/img/team.webp">
   <meta property="og:image:width" content="1600">
@@ -17,14 +17,22 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="HNO-Praxis Dr. Mayer-Brix">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="HNO-Praxis Dr. Mayer-Brix — HNO und Homöopathie in Erlangen">
-  <meta name="twitter:description" content="HNO-Heilkunde, Phoniatrie-Pädaudiologie und klassische Homöopathie in Erlangen.">
+  <meta name="twitter:title" content="HNO Erlangen · Praxis Dr. Mayer-Brix · Pädaudiologie &amp; AVWS">
+  <meta name="twitter:description" content="HNO-Heilkunde, Kinder-Hörtests, AVWS-Abklärung und klassische Homöopathie in Erlangen.">
   <meta name="twitter:image" content="https://dr-mayer-brix.de/assets/img/team.webp">
   <meta name="twitter:image:alt" content="Das Praxisteam der HNO-Praxis Dr. Mayer-Brix">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://dr-mayer-brix.de/#website",
+      "url": "https://dr-mayer-brix.de/",
+      "name": "HNO-Praxis Dr. Mayer-Brix",
+      "inLanguage": "de",
+      "publisher": { "@id": "https://dr-mayer-brix.de/#organization" }
+    },
     {
       "@type": "MedicalOrganization",
       "@id": "https://dr-mayer-brix.de/#organization",
@@ -33,6 +41,7 @@
       "url": "https://dr-mayer-brix.de/",
       "image": "https://dr-mayer-brix.de/assets/img/team.webp",
       "telephone": "+49-9131-208899",
+      "contactPoint": { "@type": "ContactPoint", "contactType": "Terminvereinbarung", "telephone": "+49-9131-208899", "availableLanguage": "de" },
       "faxNumber": "+49-9131-205245",
       "address": {
         "@type": "PostalAddress",
@@ -115,10 +124,13 @@
   ]
 }
   </script>
+  <link rel="preload" href="assets/fonts/goudy-sans-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/debug.js"></script>
 </head>
-<body>
+<body data-page="start" class="has-cta-bar">
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
   <header class="site-header">
     <div class="site-header__inner">
       <div class="site-header__bar">
@@ -136,6 +148,7 @@
         <a href="#buch"><span class="nav-label--full">Unser Buch</span><span class="nav-label--short">Buch</span></a>
         <a href="#fachartikel">Fachartikel</a>
         <a href="#kontakt">Kontakt</a>
+        <button type="button" class="site-nav__cta js-open-321med" data-cta="nav">Online-Termin</button>
         <button type="button" class="site-nav__close" aria-label="Menü schließen">
           <img src="assets/img/icons/close.svg" width="24" height="24" alt="">
         </button>
@@ -148,18 +161,23 @@
          it if the message is long, on pages with no tall hero). -->
     <div id="site-mitteilung" class="mitteilung" hidden></div>
   </header>
-  <main>
+  <main id="main">
     <section id="willkommen" class="hero">
       <div class="hero__media" data-video-facade="109794949" data-video-title="Praxisvideo Dr. Joachim Mayer-Brix">
-        <img src="assets/img/hero-poster-800.webp" srcset="assets/img/hero-poster-800.webp 800w, assets/img/hero-poster.webp 2500w" sizes="100vw" alt="" width="800" height="450">
+        <img src="assets/img/hero-poster-800.webp" srcset="assets/img/hero-poster-800.webp 800w, assets/img/hero-poster.webp 2500w" sizes="100vw" alt="" width="800" height="450" fetchpriority="high">
         <button type="button" aria-label="Praxisvideo abspielen">
           <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="rgba(0,0,0,0.55)"/><path d="M26 20l20 12-20 12z" fill="#fff"/></svg>
         </button>
       </div>
       <div class="hero__content content">
   <div class="hero__welcome">
-    <h1>Willkommen in unserer Praxis für HNO und Homöopathie</h1>
-    <p>Unsere Spezialgebiete sind die HNO-Heilkunde und die Phoniatrie-Pädaudiologie mit Abklärung und Therapie auditiver Wahr­neh­mungs­stö­rung­en (AVWS).</p>
+    <h1>HNO-Praxis in Erlangen für Kinder und Erwachsene</h1>
+    <p>Willkommen in unserer Praxis für HNO und Homöopathie. Unsere Spezialgebiete sind die HNO-Heilkunde und die Phoniatrie-Pädaudiologie mit Abklärung und Therapie auditiver Wahr­neh­mungs­stö­rung­en (AVWS).</p>
+    <div class="cta-group" data-cta="hero">
+      <button type="button" class="cta cta--primary js-open-321med">Online-Termin buchen</button>
+      <a class="cta cta--secondary" href="tel:+499131208899">Anrufen: 0 91 31 / 20 88 99</a>
+    </div>
+    <p class="cta-note">Mo, Di, Mi &amp; Do, 8.30 – 12.30 und 14 – 17.30 Uhr</p>
     <p>Wir behandeln bevorzugt mit klassischer Homöopathie und streben die optimale Verbindung von schulmedizinischer und naturheilkundlicher Behandlung an.</p>
     <p>Auf eine gute Zusammenarbeit im Dienste Ihrer Gesundheit.</p>
     <p class="hero__signature">Ihr Dr. J. Mayer-Brix<br>und das Praxisteam</p>
@@ -182,6 +200,30 @@
     </div>
   </div>
 </div>
+    </section>
+
+    <section class="section" aria-labelledby="anliegen-titel">
+      <div class="content">
+        <h2 id="anliegen-titel">Häufige Anliegen</h2>
+        <p class="uppercase-label">Hier finden Sie schnell die passende Information</p>
+        <div class="anliegen__grid">
+          <a class="anliegen__card" href="hno-erlangen.html">
+            <h3>HNO-Untersuchung und Hörtest</h3>
+            <p>Hörtest, Schwindel-Abklärung, Allergiediagnostik und ambulante Operationen für Kinder und Erwachsene.</p>
+            <span class="anliegen__more">HNO-Leistungen ansehen</span>
+          </a>
+          <a class="anliegen__card" href="kinderhoerdiagnostik-erlangen.html">
+            <h3>Hörtest für Kinder (Pädaudiologie)</h3>
+            <p>Abklärung des Hörens bei Kindern, auch bei Schleim im Mittelohr und ständigen Infekten.</p>
+            <span class="anliegen__more">Zur Kinder-Hördiagnostik</span>
+          </a>
+          <a class="anliegen__card" href="avws-diagnostik-erlangen.html">
+            <h3>AVWS: Hören und Verstehen abklären</h3>
+            <p>Spezielle Hörtests bei Schwierigkeiten im Verstehen, bei Lese-/Rechtschreibproblemen und zur Abgrenzung von ADS/ADHS.</p>
+            <span class="anliegen__more">Zur AVWS-Diagnostik</span>
+          </a>
+        </div>
+      </div>
     </section>
 
     <!-- Figma models Leistungen and Schwerpunkte as ONE combined section
@@ -432,6 +474,10 @@
             <a class="hero__address" href="https://goo.gl/maps/VMeG75iZF5uAmwec9" target="_blank" rel="noopener">Allee am Röthelheimpark 6<br>91052 Erlangen</a>
             <p>Tel. <a href="tel:+499131208899">+49 (0) 91 31 / 20 88 99</a><br>Fax +49 (0) 91 31 / 20 52 45</p>
             <p class="uppercase-label">Sie erreichen uns am besten über die <button type="button" class="hero__rezeption-link js-open-321med">Online-Rezeption</button>.</p>
+            <div class="cta-group" data-cta="kontakt">
+              <button type="button" class="cta cta--primary js-open-321med">Online-Termin buchen</button>
+              <a class="cta cta--secondary" href="tel:+499131208899">Anrufen</a>
+            </div>
           </div>
           <div class="kontakt-hours kontakt-hours--oeffnungszeiten">
             <h3>Öffnungszeiten</h3>
@@ -473,6 +519,10 @@
       </div>
     </div>
   </footer>
+  <div class="cta-bar" data-cta="sticky">
+    <a class="cta cta--secondary" href="tel:+499131208899">Anrufen</a>
+    <button type="button" class="cta cta--primary js-open-321med">Online-Termin</button>
+  </div>
   <script src="assets/js/rezeption-loader.js"></script>
   <script type="module" src="assets/js/main.js"></script>
 </body>

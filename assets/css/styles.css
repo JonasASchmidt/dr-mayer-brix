@@ -1133,3 +1133,99 @@ section[id], #schwerpunkte { scroll-margin-top: 5.9167rem; }
   .fachartikel-item > h2 { margin-bottom: var(--space-4); }
   .hero__welcome h1 + p { margin-top: var(--space-5); }
 }
+
+/* ==========================================================================
+   Conversion layer (Google Ads landing): call-to-action buttons, sticky
+   mobile bar, "Häufige Anliegen" cards, landing-page pieces.
+   The brand mint (#00a2b5) reaches only 3.1:1 against white text, below WCAG
+   AA for normal text — action buttons therefore use the darker
+   --color-brand-strong (4.9:1). Spacing: multiples of 4px only.
+   ========================================================================== */
+:root { --color-brand-strong: #007c8c; --cta-bar-height: 4.5rem; }
+
+.skip-link {
+  position: absolute; left: var(--space-4); top: -4rem; z-index: 2147483647;
+  padding: var(--space-3) var(--space-4); background: var(--color-ink); color: #fff;
+  border-radius: 999px; text-decoration: none; font-weight: 600;
+}
+.skip-link:focus { top: var(--space-3); }
+
+.cta-group { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.cta-group + .cta-note { margin-top: var(--space-3); }
+.cta-note { font-size: 0.875rem; }
+.cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: var(--space-3) var(--space-5);
+  border: 2px solid var(--color-brand-strong); border-radius: 999px;
+  font: inherit; font-weight: 700; line-height: 1.25; text-align: center;
+  text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.cta--primary, a.cta--primary { background: var(--color-brand-strong); color: #fff; }
+.cta--secondary, a.cta--secondary { background: var(--color-paper); color: var(--color-ink); }
+.cta--primary:hover, .cta--primary:focus-visible, a.cta--primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.cta--secondary:hover, .cta--secondary:focus-visible, a.cta--secondary:hover { background: var(--color-brand-strong); color: #fff; }
+.cta:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* Sticky bottom bar, phones and tablets only. The right 5rem stay free for
+   the vendor's own floating Online-Rezeption button (bottom right). */
+.cta-bar { display: none; }
+@media (max-width: 63.99rem) {
+  .cta-bar {
+    display: flex; gap: var(--space-2);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    padding: var(--space-2) 5rem calc(var(--space-2) + env(safe-area-inset-bottom)) var(--space-3);
+    background: var(--color-paper); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.16);
+  }
+  .cta-bar .cta { flex: 1 1 0; min-height: 3rem; padding-inline: var(--space-3); font-size: 0.9375rem; }
+  .has-cta-bar { padding-bottom: calc(var(--cta-bar-height) + env(safe-area-inset-bottom)); }
+  /* Keep the cookie button clear of the bar. */
+  .has-cta-bar .dienste-knopf { bottom: calc(var(--cta-bar-height) + var(--space-3) + env(safe-area-inset-bottom)); }
+}
+
+/* Desktop header: booking button next to the nav links. */
+.site-nav__cta { display: none; }
+@media (min-width: 64rem) {
+  .site-nav .site-nav__cta {
+    display: inline-flex; min-height: 2.5rem; padding: var(--space-2) var(--space-4);
+    border: 2px solid var(--color-brand-strong); border-radius: 999px;
+    background: var(--color-brand-strong); color: #fff;
+    font: inherit; font-family: var(--font-heading); font-size: 1.125rem; line-height: 1.25;
+    align-items: center; cursor: pointer; margin-top: -0.5rem;
+  }
+  .site-nav .site-nav__cta:hover, .site-nav .site-nav__cta:focus-visible { background: var(--color-ink); border-color: var(--color-ink); }
+}
+
+/* "Häufige Anliegen": three entry points to the landing pages. */
+.anliegen__grid { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+.anliegen__card {
+  display: block; padding: var(--space-5) var(--card-pad-x); background: var(--color-paper);
+  border-radius: 0.5rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  color: var(--color-ink); text-decoration: none;
+}
+.anliegen__card h3 { color: var(--color-ink); font-size: 1.25rem; line-height: 1.3; margin-bottom: var(--space-2); }
+.anliegen__card p { font-size: 1rem; }
+.anliegen__more { display: inline-block; margin-top: var(--space-3); font-weight: 700; color: var(--color-brand-strong); text-decoration: underline; }
+.anliegen__card:hover .anliegen__more, .anliegen__card:focus-visible .anliegen__more { color: var(--color-ink); }
+.anliegen__card:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+@media (min-width: 64rem) { .anliegen__grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-5); } }
+
+/* Landing pages */
+.breadcrumb { font-size: 0.875rem; margin-bottom: var(--space-4); }
+.breadcrumb a { color: var(--color-ink); }
+.breadcrumb [aria-current] { font-weight: 600; }
+.lp-hero h1 { color: var(--color-brand); margin-bottom: var(--space-4); }
+.lp-hero .lp-lead { font-size: 1.125rem; line-height: 1.5; }
+.lp-list { margin-top: var(--space-3); padding-left: var(--space-5); }
+.lp-list li + li { margin-top: var(--space-2); }
+.lp-note { margin-top: var(--space-5); padding: var(--space-4); border-left: 4px solid var(--color-brand-strong); background: var(--color-bg-light); font-size: 0.875rem; }
+.section--alt .lp-note { background: var(--color-paper); }
+.lp-team { margin-top: var(--space-5); }
+.lp-team img { width: 100%; height: auto; border-radius: 0.5rem; }
+.lp-team figcaption { margin-top: var(--space-2); font-size: 0.875rem; }
+.lp-weiter { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-3); }
+.lp-weiter a { font-weight: 600; }
+/* The announcement banner floats over the page top (see .mitteilung): on
+   landing pages, which start with text instead of the tall video, leave room
+   for it while it is shown, so it never covers the headline or the buttons. */
+body:has(#site-mitteilung:not([hidden])) .lp-hero { padding-top: 13rem; }
+@media (min-width: 64rem) { body:has(#site-mitteilung:not([hidden])) .lp-hero { padding-top: 9rem; } }

@@ -91,6 +91,14 @@ later if this ever needs more than one text field, but needs Netlify
 Identity turned on in the dashboard first; this plain-text approach needs
 nothing extra to work today.)
 
+## Google Ads / Landingpages / Tracking
+
+Landingpages `hno-erlangen.html`, `kinderhoerdiagnostik-erlangen.html`,
+`avws-diagnostik-erlangen.html` (flat files, no build step). Conversion
+tracking (GA4 + Google Ads) is shipped switched off: IDs go into
+`assets/js/tracking-config.js`. Background, privacy decisions, switch-on steps
+and open points: `docs/google-ads-optimierung.md`.
+
 ## Cookie notice / external services
 
 The site sets no cookies of its own. A sticky bar at the bottom (plus the
