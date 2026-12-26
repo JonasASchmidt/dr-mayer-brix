@@ -1135,8 +1135,8 @@ section[id], #schwerpunkte { scroll-margin-top: 5.9167rem; }
 }
 
 /* ==========================================================================
-   Conversion layer (Google Ads landing): call-to-action buttons, sticky
-   mobile bar, "Häufige Anliegen" cards, landing-page pieces.
+   Conversion layer (Google Ads landing): call-to-action buttons,
+   "Häufige Anliegen" cards, landing-page pieces.
    The brand mint (#00a2b5) reaches only 3.1:1 against white text, below WCAG
    AA for normal text — action buttons therefore use the darker
    --color-brand-strong (4.9:1). Spacing: multiples of 4px only.
@@ -1165,22 +1165,6 @@ section[id], #schwerpunkte { scroll-margin-top: 5.9167rem; }
 .cta--primary:hover, .cta--primary:focus-visible, a.cta--primary:hover { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
 .cta--secondary:hover, .cta--secondary:focus-visible, a.cta--secondary:hover { background: var(--color-brand-strong); color: #fff; }
 .cta:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-
-/* Sticky bottom bar, phones and tablets only. The right 5rem stay free for
-   the vendor's own floating Online-Rezeption button (bottom right). */
-.cta-bar { display: none; }
-@media (max-width: 63.99rem) {
-  .cta-bar {
-    display: flex; gap: var(--space-2);
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
-    padding: var(--space-2) 5rem calc(var(--space-2) + env(safe-area-inset-bottom)) var(--space-3);
-    background: var(--color-paper); box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.16);
-  }
-  .cta-bar .cta { flex: 1 1 0; min-height: 3rem; padding-inline: var(--space-3); font-size: 0.9375rem; }
-  .has-cta-bar { padding-bottom: calc(var(--cta-bar-height) + env(safe-area-inset-bottom)); }
-  /* Keep the cookie button clear of the bar. */
-  .has-cta-bar .dienste-knopf { bottom: calc(var(--cta-bar-height) + var(--space-3) + env(safe-area-inset-bottom)); }
-}
 
 /* Desktop header: booking button next to the nav links. */
 .site-nav__cta { display: none; }

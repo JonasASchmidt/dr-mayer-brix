@@ -17,10 +17,10 @@ for (const f of pages) {
     const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
     assert.doesNotThrow(() => JSON.parse(ld));
   });
-  test(`${f}: booking button, phone link and sticky bar are present`, () => {
+  test(`${f}: booking button and phone link are present, no sticky bar`, () => {
     assert.match(html, /class="cta cta--primary js-open-321med"/);
     assert.match(html, /href="tel:\+499131208899"/);
-    assert.match(html, /class="cta-bar"/);
+    assert.doesNotMatch(html, /cta-bar/);
     assert.match(html, /<body data-page="/);
   });
   test(`${f}: local links point to existing files`, () => {
